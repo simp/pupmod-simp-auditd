@@ -159,6 +159,22 @@ describe 'auditd::config::audisp::syslog' do
                 it { is_expected.to contain_rsyslog__rule__drop('audispd') }
               end
 
+              # simp/rsyslog 11 (the fixture) no longer purges its rule
+              # directory, so the drop rule an earlier run wrote is removed
+              # by name.
+              context 'when setting rsyslog with drop_audit_logs false' do
+                let(:params) do
+                  {
+                    rsyslog: true,
+                    drop_audit_logs: false,
+                  }
+                end
+
+                it { is_expected.to compile.with_all_deps }
+                it { is_expected.to contain_rsyslog__rule__drop('audispd').with_ensure('absent') }
+                it { is_expected.to contain_file('/etc/rsyslog.simp.d/07_simp_drop_rules/audispd.conf').with_ensure('absent') }
+              end
+
               context 'when syslog priority is invalid' do
                 # appropriate priority for /usr/bin/logger, but not audisp
                 let(:params) do

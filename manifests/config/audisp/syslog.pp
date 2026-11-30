@@ -28,6 +28,8 @@
 #     When set to false, auditd records will be forwarded to remote
 #     servers and/or written to local syslog files, as directed by the
 #     site rsyslog configuration.
+#     With `rsyslog` set and simp/rsyslog 11 or later, `false` also removes
+#     the drop rule that `true` wrote.
 #     This setting is not needed any more.  If you want to
 #     disable/enable sending audit records to syslog, set
 #     the 'enable' parameter in this module to false/true as appropriate.
@@ -198,6 +200,14 @@ class auditd::config::audisp::syslog (
       # access to the records in the local audit log files.
       rsyslog::rule::drop { 'audispd':
         rule => '$programname == \'audispd\'',
+      }
+    }
+    elsif versioncmp(load_module_metadata('rsyslog')['version'], '11.0.0') >= 0 {
+      # simp/rsyslog 11 no longer purges its rule directory by default, so
+      # a drop rule written while this was true has to be removed by name.
+      # Older versions purge it and have no `ensure`.
+      rsyslog::rule::drop { 'audispd':
+        ensure => 'absent',
       }
     }
   }
