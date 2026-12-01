@@ -350,7 +350,8 @@ rsyslog::rules:
 
 This only takes effect on nodes where the `rsyslog` class is still in the
 catalog, for example through `simp_rsyslog`. Elsewhere, delete the file by
-hand.
+hand. Remove the entry again before setting `rsyslog` back on: auditd then
+declares the same rule, and the catalog fails with a duplicate declaration.
 
 ### Changing Key Values
 
