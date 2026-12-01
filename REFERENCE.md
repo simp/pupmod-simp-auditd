@@ -1103,6 +1103,7 @@ The following parameters are available in the `auditd::config::audisp::syslog` c
 * [`type`](#-auditd--config--audisp--syslog--type)
 * [`pkg_name`](#-auditd--config--audisp--syslog--pkg_name)
 * [`package_ensure`](#-auditd--config--audisp--syslog--package_ensure)
+* [`rsyslog_version`](#-auditd--config--audisp--syslog--rsyslog_version)
 
 ##### <a name="-auditd--config--audisp--syslog--rsyslog"></a>`rsyslog`
 
@@ -1204,6 +1205,17 @@ The `ensure` for the plugin package. Defaults to
 `simp_options::package_ensure`, or `installed`.
 
 Default value: `simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' })`
+
+##### <a name="-auditd--config--audisp--syslog--rsyslog_version"></a>`rsyslog_version`
+
+Data type: `Optional[String[1]]`
+
+(deprecated)
+The installed simp/rsyslog version, used only when `rsyslog` is set.
+Read from the module's metadata when unset. With 11.0.0 or later,
+`drop_audit_logs` set to `false` removes the drop rule.
+
+Default value: `undef`
 
 ### <a name="auditd--config--audisp_service"></a>`auditd::config::audisp_service`
 

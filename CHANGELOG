@@ -3,7 +3,11 @@
   `auditd::config::audisp::syslog::drop_audit_logs` to `false` (with
   `rsyslog` set) now removes the `audispd` drop rule that `true` wrote. That
   version no longer purges its rule directory, so the rule stayed and audit
-  records kept being dropped.
+  records kept being dropped. A site declaring its own `audispd` drop rule
+  with `drop_audit_logs` set to `false` must remove it, or the catalog fails
+  with a duplicate declaration.
+- Add `auditd::config::audisp::syslog::rsyslog_version` to override the
+  detected simp/rsyslog version.
 
 * Mon Nov 23 2026 Hazel Caballero <hazel@sicura.us> - 11.4.1
 - Fixed `auditd_plugin`-tagged packages being ordered before, and virtual ones

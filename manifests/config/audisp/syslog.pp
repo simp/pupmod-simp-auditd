@@ -73,6 +73,12 @@
 # @param package_ensure
 #     The `ensure` for the plugin package. Defaults to
 #     `simp_options::package_ensure`, or `installed`.
+#
+# @param rsyslog_version
+#     (deprecated)
+#     The installed simp/rsyslog version, used only when `rsyslog` is set.
+#     Read from the module's metadata when unset. With 11.0.0 or later,
+#     `drop_audit_logs` set to `false` removes the drop rule.
 # @author https://github.com/simp/pupmod-simp-auditd/graphs/contributors
 #
 class auditd::config::audisp::syslog (
@@ -85,6 +91,7 @@ class auditd::config::audisp::syslog (
   Optional[String[1]]             $type            = undef,
   Boolean                         $rsyslog         = simplib::lookup('simp_options::syslog', { 'default_value' => false }), #deprecated see @param
   String                          $package_ensure  = simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' }),
+  Optional[String[1]]             $rsyslog_version = undef, #deprecated see @param
 ) {
   # auditd 2 (EL7, unsupported since 9.0.0) ran the syslog plugin inside
   # audispd, from /etc/audisp. The defaults follow the detected version so a
@@ -194,6 +201,9 @@ class auditd::config::audisp::syslog (
 
     include 'rsyslog'
 
+    # simp/rsyslog is optional, so its metadata is only read here.
+    $_rsyslog_version = pick($rsyslog_version, load_module_metadata('rsyslog')['version'])
+
     if $drop_audit_logs {
       # This will prevent audit records from being forwarded to remote
       # servers and/or written to local syslog files, but you still have
@@ -202,7 +212,7 @@ class auditd::config::audisp::syslog (
         rule => '$programname == \'audispd\'',
       }
     }
-    elsif versioncmp(load_module_metadata('rsyslog')['version'], '11.0.0') >= 0 {
+    elsif versioncmp($_rsyslog_version, '11.0.0') >= 0 {
       # simp/rsyslog 11 no longer purges its rule directory by default, so
       # a drop rule written while this was true has to be removed by name.
       # Older versions purge it and have no `ensure`.

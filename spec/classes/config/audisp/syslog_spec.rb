@@ -176,23 +176,15 @@ describe 'auditd::config::audisp::syslog' do
               end
 
               # Older versions purge the rule directory and have no `ensure`,
-              # so nothing is declared for the drop rule.
+              # so nothing is declared for the drop rule. This still compiles
+              # against the 11.x fixture, so it only shows the branch is skipped.
               context 'when setting rsyslog with drop_audit_logs false and simp/rsyslog 10' do
-                # A distinct pre_condition keeps rspec-puppet from reusing the
-                # catalog compiled against the 11.x fixture above.
-                let(:pre_condition) { "include 'auditd'\n# simp/rsyslog 10.x" }
                 let(:params) do
                   {
                     rsyslog: true,
                     drop_audit_logs: false,
+                    rsyslog_version: '10.1.1',
                   }
-                end
-
-                before(:each) do
-                  allow(File).to receive(:read).and_call_original
-                  allow(File).to receive(:read).with(%r{/rsyslog/metadata\.json\z}).and_return(
-                    JSON.generate('name' => 'simp-rsyslog', 'version' => '10.1.1', 'dependencies' => []),
-                  )
                 end
 
                 it { is_expected.to compile.with_all_deps }

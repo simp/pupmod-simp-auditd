@@ -335,12 +335,15 @@ auditd::config::audisp::syslog::enable: false
 simp/rsyslog 11 only purges `/etc/rsyslog.simp.d` when
 `rsyslog::config::purge_rule_dir` is `true`, which the `simp:defaults` profile
 sets. With simp/rsyslog 11 or later, setting `drop_audit_logs` to `false` (with
-`rsyslog` still set) removes the drop rule. Turning `auditd::syslog` or the
-deprecated `rsyslog` parameter off instead leaves
-`07_simp_drop_rules/audispd.conf` in place, and audit records keep being
-dropped from syslog.
+`rsyslog` still set) removes the drop rule, and a file placed at that path by
+hand goes with it. auditd then declares the rule for either value of
+`drop_audit_logs`, so a site's own `rsyslog::rule::drop { 'audispd': }` or
+`07_simp_drop_rules/audispd.conf` rule fails with a duplicate declaration while
+`rsyslog` is set.
 
-To remove it, declare it absent in Hiera:
+Turning `auditd::syslog` or the deprecated `rsyslog` parameter off instead
+leaves `07_simp_drop_rules/audispd.conf` in place, and audit records keep being
+dropped from syslog. To remove it, declare it absent in Hiera:
 
 ```yaml
 rsyslog::rules:
@@ -348,10 +351,10 @@ rsyslog::rules:
     ensure: absent
 ```
 
-This only takes effect on nodes where the `rsyslog` class is still in the
-catalog, for example through `simp_rsyslog`. Elsewhere, delete the file by
-hand. Remove the entry again before setting `rsyslog` back on: auditd then
-declares the same rule, and the catalog fails with a duplicate declaration.
+This needs simp/rsyslog 11 or later, and only takes effect on nodes where the
+`rsyslog` class is still in the catalog, for example through `simp_rsyslog`.
+Elsewhere, delete the file by hand. Keep the entry only while `rsyslog` is off,
+and remove it before setting `rsyslog` on.
 
 ### Changing Key Values
 
